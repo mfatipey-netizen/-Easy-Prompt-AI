@@ -215,10 +215,102 @@
     <button class="menu-row" id="menu-backup">پشتیبان‌گیری (JSON)</button>
     <button class="menu-row" id="menu-restore">بازیابی از پشتیبان</button>
     <input id="restore-input" type="file" accept=".json,application/json" hidden />
+    <button class="menu-row" id="menu-settings">تنظیمات صوتی و Mapbox</button>
     <button class="menu-row danger" id="menu-clear">حذف همهٔ کال‌ها</button>
     <button class="menu-row" id="menu-about">دربارهٔ اپ</button>
     <button class="menu-close text-btn" id="menu-close">بستن</button>
   </dialog>
+
+  <!-- ========================= SETTINGS DIALOG ========================= -->
+  <dialog id="settings-dialog" class="sheet">
+    <h2>تنظیمات</h2>
+
+    <label class="field">
+      <span class="field-k">Mapbox Access Token (برای اصلاح آدرس)</span>
+      <input id="s-mapbox" type="text" dir="ltr" placeholder="pk.eyJ…" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    </label>
+    <p class="sheet-hint">
+      در <a href="https://account.mapbox.com/access-tokens/" target="_blank" rel="noopener">mapbox.com</a>
+      ثبت‌نام کن و توکن عمومی (pk.…) را اینجا بگذار. تا ماهی ۱۰۰ هزار درخواست رایگان است.
+    </p>
+
+    <label class="field">
+      <span class="field-k">کشور برای جستجوی آدرس</span>
+      <select id="s-country">
+        <option value="ca">کانادا</option>
+        <option value="us">آمریکا</option>
+        <option value="">همه</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field-k">تایید صوتی هر فیلد</span>
+      <select id="s-confirm">
+        <option value="off">خاموش — سریع</option>
+        <option value="on">روشن — امن‌تر</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field-k">استفاده از موقعیت گوشی برای بهتر پیدا کردن آدرس</span>
+      <select id="s-geo">
+        <option value="on">روشن</option>
+        <option value="off">خاموش</option>
+      </select>
+    </label>
+
+    <div class="form-actions">
+      <button class="secondary-btn" id="settings-cancel">لغو</button>
+      <button class="finish-btn"    id="settings-save">ذخیره</button>
+    </div>
+  </dialog>
+
+  <!-- ========================= VOICE FLOW OVERLAY ========================= -->
+  <div id="voice-overlay" class="voice-overlay hidden" role="dialog" aria-label="ثبت کال با صدا">
+    <div class="voice-top">
+      <button id="voice-close" class="icon-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="voice-progress">
+        <div id="voice-progress-fill" class="voice-progress-fill"></div>
+      </div>
+      <span id="voice-step-count" class="voice-step-count" dir="ltr">0/0</span>
+    </div>
+
+    <div class="voice-body">
+      <div class="voice-field-label" id="voice-field-label">—</div>
+      <div class="voice-question"    id="voice-question">—</div>
+
+      <div class="voice-mic-wrap">
+        <div id="voice-mic" class="voice-mic">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8"  y1="23" x2="16" y2="23"/>
+          </svg>
+          <span class="voice-mic-ring"></span>
+          <span class="voice-mic-ring ring-2"></span>
+        </div>
+      </div>
+
+      <div class="voice-transcript" id="voice-transcript"></div>
+      <div class="voice-status" id="voice-status">—</div>
+
+      <!-- Address choices appear here when a step is of type=address -->
+      <div id="voice-choices" class="voice-choices"></div>
+    </div>
+
+    <div class="voice-controls">
+      <button id="voice-skip"    class="voice-btn voice-btn-ghost">رد شو</button>
+      <button id="voice-retry"   class="voice-btn voice-btn-ghost">دوباره</button>
+      <button id="voice-confirm" class="voice-btn voice-btn-primary">تایید ✓</button>
+    </div>
+
+    <div class="voice-footer">
+      <button id="voice-manual" class="text-btn">ورود دستی به جای صوتی ←</button>
+    </div>
+  </div>
 
   <dialog id="about-dialog" class="sheet">
     <h2>دفتر کار — ثبت کال</h2>
