@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0b1223" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ثبت کال" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>ثبت کال — دفتر کار</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========================= HOME SCREEN ========================= -->
+  <section id="screen-home" class="screen active">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>دفتر کار</h1>
+      </div>
+      <button id="menu-btn" class="icon-btn" aria-label="Menu" title="منو">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+    </header>
+
+    <main class="home-main">
+      <!-- Carried-over call banner (shown only when a call started yesterday is still open) -->
+      <div id="overnight-banner" class="banner banner-warn hidden">
+        <div class="banner-body">
+          <strong>یک کال از روز قبل هنوز باز است</strong>
+          <span id="overnight-info"></span>
+        </div>
+        <button id="overnight-open" class="banner-btn">باز کن</button>
+      </div>
+
+      <!-- Active call sticky card -->
+      <div id="active-card" class="active-card hidden">
+        <div class="active-head">
+          <span class="pulse-dot"></span>
+          <span class="active-label">کال باز</span>
+          <span id="active-timer" class="active-timer" dir="ltr">00:00:00</span>
+        </div>
+        <div class="active-body">
+          <div class="active-row"><span class="k">شمارهٔ کال</span><span id="active-callnum" class="v">—</span></div>
+          <div class="active-row"><span class="k">شروع</span><span id="active-start" class="v" dir="ltr">—</span></div>
+        </div>
+        <button id="active-open" class="active-btn">ادامهٔ ثبت اطلاعات</button>
+      </div>
+
+      <!-- Today stats -->
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val" id="stat-count">۰</div>
+          <div class="stat-k">کال امروز</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-km">۰</div>
+          <div class="stat-k">کیلومتر</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-hours" dir="ltr">0.0</div>
+          <div class="stat-k">ساعت کار</div>
+        </div>
+      </div>
+
+      <!-- Big start button -->
+      <button id="start-btn" class="start-btn">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>شروع کال جدید</span>
+      </button>
+
+      <!-- Today's call list -->
+      <div class="section-header">
+        <h2>کال‌های امروز</h2>
+        <button id="history-btn" class="text-btn">تاریخچه ←</button>
+      </div>
+      <div id="call-list" class="call-list"></div>
+    </main>
+  </section>
+
+  <!-- ========================= CALL FORM SCREEN ========================= -->
+  <section id="screen-call" class="screen">
+    <header class="app-header">
+      <button id="call-back" class="icon-btn" aria-label="Back" title="برگشت">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="brand small">
+        <h1 id="call-title">کال جدید</h1>
+        <span id="call-start-label" class="brand-sub" dir="ltr"></span>
+      </div>
+      <button id="call-delete" class="icon-btn danger" aria-label="Delete" title="حذف">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </button>
+    </header>
+
+    <main class="call-main">
+      <!-- Group: call -->
+      <div class="group">
+        <label class="field">
+          <span class="field-k">شمارهٔ کال</span>
+          <input id="f-callnum" type="text" inputmode="numeric" autocapitalize="off" autocorrect="off" />
+        </label>
+        <label class="field">
+          <span class="field-k">نوع اشتراک ممبر</span>
+          <select id="f-subscription">
+            <option value="">— انتخاب —</option>
+            <option value="Basic">Basic</option>
+            <option value="Plus">Plus</option>
+            <option value="Premier">Premier</option>
+            <option value="Non-Member">Non-Member</option>
+            <option value="Other">سایر</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Group: member -->
+      <div class="group">
+        <h3 class="group-title">ممبر</h3>
+        <label class="field">
+          <span class="field-k">شمارهٔ تلفن ممبر</span>
+          <input id="f-phone" type="tel" dir="ltr" inputmode="tel" autocapitalize="off" autocorrect="off" />
+        </label>
+      </div>
+
+      <!-- Group: vehicle -->
+      <div class="group">
+        <h3 class="group-title">ماشین ممبر</h3>
+        <div class="row-2">
+          <label class="field">
+            <span class="field-k">برند</span>
+            <input id="f-brand" type="text" autocapitalize="words" />
+          </label>
+          <label class="field">
+            <span class="field-k">مدل</span>
+            <input id="f-model" type="text" autocapitalize="words" />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-k">سال ساخت</span>
+          <input id="f-year" type="number" inputmode="numeric" min="1950" max="2100" />
+        </label>
+      </div>
+
+      <!-- Group: locations & distances -->
+      <div class="group">
+        <h3 class="group-title">محل‌ها و مسافت‌ها</h3>
+        <label class="field">
+          <span class="field-k">محل پیکاپ (کجا ممبر هست)</span>
+          <textarea id="f-pickup" rows="2"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-k">مسافت ER تا ممبر (km)</span>
+          <input id="f-er" type="number" inputmode="decimal" step="0.1" min="0" />
+        </label>
+        <label class="field">
+          <span class="field-k">محل تحویل (کجا ماشین/موتور را می‌بری)</span>
+          <textarea id="f-dropoff" rows="2"></textarea>
+        </label>
+        <label class="field">
+          <span class="field-k">مسافت TOW/RPMS از ممبر تا تحویل (km)</span>
+          <input id="f-tow" type="number" inputmode="decimal" step="0.1" min="0" />
+        </label>
+      </div>
+
+      <!-- Notes -->
+      <div class="group">
+        <label class="field">
+          <span class="field-k">یادداشت (اختیاری)</span>
+          <textarea id="f-notes" rows="3"></textarea>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button id="save-draft" class="secondary-btn">ذخیره و بستن</button>
+        <button id="finish-btn" class="finish-btn">پایان کال</button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ========================= HISTORY SCREEN ========================= -->
+  <section id="screen-history" class="screen">
+    <header class="app-header">
+      <button id="history-back" class="icon-btn" aria-label="Back" title="برگشت">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="brand small">
+        <h1>تاریخچه</h1>
+        <span class="brand-sub" id="history-sub">—</span>
+      </div>
+      <button id="history-export" class="icon-btn" aria-label="Export" title="خروجی CSV">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </header>
+    <main class="history-main">
+      <div class="history-filter">
+        <button class="pill active" data-range="today">امروز</button>
+        <button class="pill" data-range="7">۷ روز</button>
+        <button class="pill" data-range="30">۳۰ روز</button>
+        <button class="pill" data-range="all">همه</button>
+      </div>
+      <div id="history-list" class="call-list"></div>
+    </main>
+  </section>
+
+  <!-- ========================= MENU DIALOG ========================= -->
+  <dialog id="menu-dialog" class="sheet">
+    <h2>منو</h2>
+    <button class="menu-row" id="menu-export">خروجی CSV از همهٔ کال‌ها</button>
+    <button class="menu-row" id="menu-backup">پشتیبان‌گیری (JSON)</button>
+    <button class="menu-row" id="menu-restore">بازیابی از پشتیبان</button>
+    <input id="restore-input" type="file" accept=".json,application/json" hidden />
+    <button class="menu-row danger" id="menu-clear">حذف همهٔ کال‌ها</button>
+    <button class="menu-row" id="menu-about">دربارهٔ اپ</button>
+    <button class="menu-close text-btn" id="menu-close">بستن</button>
+  </dialog>
+
+  <dialog id="about-dialog" class="sheet">
+    <h2>دفتر کار — ثبت کال</h2>
+    <p>اپ برای ثبت کال‌های روزانهٔ تویینگ / امدادخودرو. همه‌چیز روی گوشی ذخیره می‌شود؛ هیچ داده‌ای به سرور فرستاده نمی‌شود.</p>
+    <ul>
+      <li>تاریخ و ساعت از ساعت گوشی گرفته می‌شود.</li>
+      <li>اگر بعد از نیمه‌شب کالی بسته نشده باشد، در باز کردن بعدی هشدار می‌دهد.</li>
+      <li>خروجی CSV برای گزارش روز.</li>
+    </ul>
+    <p class="dialog-hint">برای نصب روی صفحهٔ خانهٔ آیفون: Share → «Add to Home Screen».</p>
+    <button class="menu-close text-btn" id="about-close">بستن</button>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
