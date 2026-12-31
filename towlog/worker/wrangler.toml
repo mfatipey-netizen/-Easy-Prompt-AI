@@ -1,0 +1,8 @@
+name = "towlog-api"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+[vars]
+ALLOWED_ORIGIN = "https://mfatipey-netizen.github.io"
+AZURE_SPEECH_REGION = "canadacentral"
+# Secret (Cloudflare → Settings → Variables and secrets, never committed): AZURE_SPEECH_KEY

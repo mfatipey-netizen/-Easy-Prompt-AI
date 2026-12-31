@@ -264,6 +264,7 @@ textarea{min-height:60px;resize:vertical}
     <div class="grid">
       <div><label data-i="uiLang"></label><select id="s_ui"><option value="fa">فارسی</option><option value="en">English</option></select></div>
       <div><label data-i="dictLang"></label><select id="s_lang"><option value="fa-IR">فارسی</option><option value="en-CA">English (Canada)</option><option value="en-US">English (US)</option></select></div>
+      <div class="full"><label data-i="sttUrl"></label><input id="s_sttUrl" type="url" class="ltr" placeholder="https://towlog-api.xxxx.workers.dev"><p class="hint" id="sttStat"></p></div>
       <div><label data-i="speakAlerts"></label><select id="s_speak"><option value="1">On / روشن</option><option value="0">Off / خاموش</option></select></div>
     </div>
     <p class="hint" data-i="voiceHint"></p>
@@ -352,6 +353,13 @@ textarea{min-height:60px;resize:vertical}
   </div>
 </div>
 <iframe name="mailFrame" id="mailFrame" class="hide" title="mail"></iframe>
+<div class="alarm" id="recBox" style="background:rgba(15,23,42,.97);animation:none">
+  <div style="font-size:72px" id="recIcon">🎙️</div>
+  <h2 id="recTitle"></h2>
+  <div style="width:80%;max-width:360px;height:14px;background:#1f2937;border-radius:8px;overflow:hidden;margin:14px 0"><div id="recLevel" style="height:100%;width:0;background:var(--ok);transition:width .1s"></div></div>
+  <p class="hint" style="font-size:15px" id="recHint"></p>
+  <button class="btn bad big" id="recStop" style="margin-top:16px;min-width:200px" data-i="recStop"></button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -371,21 +379,21 @@ const L={en:{
  logT:'Saved calls',searchPh:'Search plate, make, invoice…',noCalls:'No calls yet.',
  repT:'Bi-weekly report',csv:'⬇ Excel (CSV)',print:'🖨 Print / PDF',noCallsPeriod:'No calls in this period',
  sCalls:'Calls',sNet:'Total net (excl. HST)',sHst:'HST',sInv:'Total invoice',sCash:'Cash collected',sKm:'Km (to / towed)',total:'TOTAL',
- langT:'Language & voice',uiLang:'App language',dictLang:'Voice-fill language (big 🎤)',speakAlerts:'Speak alerts aloud',
+ langT:'Language & voice',sttUrl:'Voice server address (for voice on iPhone)',recTitle:'Listening… speak now',recHint:'Stops by itself when you stop talking.',recStop:'⏹ Done',recWork:'Turning speech into text…',sttOk:'✅ Voice server connected',sttBad:'Voice server not reachable — check the address',sttNoKey:'Voice server is up but its Azure key is missing',recNoMic:'Microphone not allowed — allow it for this app in Settings',recNothing:'Did not catch that — try again',sFilledN:'Filled {0} fields.',uiLang:'App language',dictLang:'Voice-fill language (big 🎤)',speakAlerts:'Speak alerts aloud',
  voiceHint:'Big blue 🎤 = say several fields at once, e.g. “account cash, make Honda, model Civic, colour red, plate C X R T 4 5 2, reason flat tire”. The 🎤 on plate, VIN and address fields always listens in English.',
  setT:'Driver / sheet header',ratesT:'Rates',ratesHint:'Km to vehicle: first km free for every account, extra km at the account rate. Km towed: free km depend on the account, extra km at the account rate. Every call adds the base fee.',
  backupT:'Database file',backupHint:'Save the whole database (with photos) to iCloud Drive / Google Drive, or load it back after reinstalling or on a new phone.',exp:'💾 Save database',imp:'📂 Load database',
  navCall:'Today',dailyT:'💰 Financial summary — by day',callsT:'📋 Calls',dDate:'Date',dNet:'Net (excl. HST)',dDays:'days',share:'Share',exHst:'Before HST',incHst:'With HST',driverShare:'Driver (me)',myShare:'My share',todayT:'📅 Today’s calls',backHome:'← Today',tResume:'▶ Continue call',noToday:'No calls yet today.',dayTotal:'Today (net)',navLog:'Log',navRep:'Report',navSet:'Settings',
  alarmH:'COLLECT CASH FIRST',alarmP:'Collect payment BEFORE hooking / towing the vehicle.',collectedBtn:'✅ Collected',later:'Close',acctEst:'account · estimate updates with km',extraKm:'Extra km',
  base:'Base fee (call accepted)',toVeh:'To vehicle',towed:'Towed',free:'free',tNet:'Total net (excl. HST)',tTot:'Total',payT:'Pay estimate',pickAcct:'Select the account type to calculate.',
- gpsOff:'GPS off',noGps:'No GPS',
+ gpsOff:'📍 GPS ready',noGps:'No GPS',
  tChooseAcct:'Choose account type first',tSaved:'Saved ✓',tPhoto:'Photo saved',tPhotoFirst:'Take a photo of the plate / VIN first',tReading:'Reading photo…',
  tFound:'Found',tCheck:'please check.',tNotFound:'Could not find a plate / VIN. Text:',tOcrNet:'The text reader needs internet the first time.',tNoVoice:'Voice input not supported in this browser (use Chrome / Safari).',
  tFilled:'Filled',tFields:'field(s)',tHeard:'Heard',tTry:'say e.g. “make Honda model Civic”',tCashQ:'Cash not marked as collected. Save anyway?',tUnsaved:'Current call is not saved. Start a new one?',
  tDelCall:'Delete this call?',tDelPhoto:'Delete photo?',tImported:'Imported ✓',tBadBackup:'Bad backup file',tImportQ:'Import calls? (merged with existing)',tLocNo:'Location unavailable',tStorage:'Storage full! Export a backup.',
  tNoBarcode:'No barcode found',tScanNo:'Barcode scan not supported here — use 🔎 Read plate/VIN',tScanFail:'Scan failed',tDispNone:'Nothing recognised — check the screenshot or paste the text.',tDispOk:'From dispatch:',
  repReady:'Your 2-week report is ready',open:'Open',
- sStart:'Call started. Drive safe.',sArrive:'Arrived. {0} kilometers to vehicle.',sTow:'Towing. Measuring distance.',sDrop:'Dropped. {0} kilometers towed. Total {1} dollars before tax.',sCashW:'Warning. {0} account. Collect cash before towing the vehicle.',sColl:'Cash collected.',sSaved:'Call saved.',sRep:'Your two week report is ready.',navHelp:'Guide',fbT:'💬 Suggestions & feedback',fbHint:'Your message goes straight to the app developer by email.',fbName:'Your name (optional)',fbEmail:'Your email (optional, for a reply)',fbType:'Type',fbRate:'Rate the app',fbMsg:'Your message',fbSend:'📨 Send',fbTypes:['Suggestion','Problem / bug','Criticism','Other'],fbSending:'Sending…',fbOk:'✅ Sent. Thank you!',fbFail:'Could not send (no internet?). Your mail app will open instead; if it does not, email:',fbEmpty:'Please write a message.',tKbMic:'Tap the 🎤 on your keyboard and speak.',vmT:'🎤 Say it',vmHint:'Tap the 🎤 on the keyboard and say the details, e.g. “make Honda model Civic colour red plate CXRT 452 reason flat tire”. Then tap Fill.',vmPh:'Speak with the keyboard 🎤 …',tNothing:'Could not read a plate, VIN or badge. Take the photo closer, straight on, in good light.',sFound:'Vehicle details found. Please check.',bkRemind:'It has been a week — save a backup of your calls.',
+ sStart:'Call started. Drive safe.',recNothing:'Did not catch that. Please try again.',sFilledN:'Filled {0} fields.',sArrive:'Arrived. {0} kilometers to vehicle.',sTow:'Towing. Measuring distance.',sDrop:'Dropped. {0} kilometers towed. Total {1} dollars before tax.',sCashW:'Warning. {0} account. Collect cash before towing the vehicle.',sColl:'Cash collected.',sSaved:'Call saved.',sRep:'Your two week report is ready.',navHelp:'Guide',fbT:'💬 Suggestions & feedback',fbHint:'Your message goes straight to the app developer by email.',fbName:'Your name (optional)',fbEmail:'Your email (optional, for a reply)',fbType:'Type',fbRate:'Rate the app',fbMsg:'Your message',fbSend:'📨 Send',fbTypes:['Suggestion','Problem / bug','Criticism','Other'],fbSending:'Sending…',fbOk:'✅ Sent. Thank you!',fbFail:'Could not send (no internet?). Your mail app will open instead; if it does not, email:',fbEmpty:'Please write a message.',tKbMic:'Tap the 🎤 on your keyboard and speak.',vmT:'🎤 Say it',vmHint:'Tap the 🎤 on the keyboard and say the details, e.g. “make Honda model Civic colour red plate CXRT 452 reason flat tire”. Then tap Fill.',vmPh:'Speak with the keyboard 🎤 …',tNothing:'Could not read a plate, VIN or badge. Take the photo closer, straight on, in good light.',sFound:'Vehicle details found. Please check.',bkRemind:'It has been a week — save a backup of your calls.',
  shiftStart:'▶ Start',shiftEnd:'⏹ Exit & back up',lastBk:'Last backup',nCalls:'Calls',pending:'emails waiting',
  smT:'▶ Start',smHint:'New phone or reinstalled the app? Load your latest database file (from iCloud Drive / Google Drive / Files or from your email). Otherwise just continue.',smLoad:'📂 Load database',smGo:'Continue',
  shiftOn:'Shift started.',shiftOff:'Backed up ✓ — choose “Save to Files” (iCloud Drive) or Google Drive.',sShift:'Shift started.',sShiftEnd:'Shift ended. Backup saved.',
@@ -413,14 +421,14 @@ const L={en:{
  logT:'کال‌های ثبت‌شده',searchPh:'جستجوی پلاک، مدل، فاکتور…',noCalls:'هنوز کالی ثبت نشده.',
  repT:'گزارش دوهفته‌ای',csv:'⬇ اکسل (CSV)',print:'🖨 چاپ / PDF',noCallsPeriod:'در این دوره کالی نیست',
  sCalls:'تعداد کال',sNet:'جمع خالص (بدون HST)',sHst:'مالیات HST',sInv:'جمع کل فاکتور',sCash:'نقد دریافتی',sKm:'کیلومتر (تا خودرو / حمل)',total:'جمع کل',
- langT:'زبان و صدا',uiLang:'زبان برنامه',dictLang:'زبان ورودی صوتی (🎤 بزرگ)',speakAlerts:'خواندن هشدارها با صدا',
+ langT:'زبان و صدا',sttUrl:'آدرس سرور صدا (برای صدا در آیفون)',recTitle:'گوش می‌دهم… بگو',recHint:'وقتی حرفت تمام شد خودش قطع می‌شود.',recStop:'⏹ تمام',recWork:'در حال تبدیل صدا به متن…',sttOk:'✅ سرور صدا وصل است',sttBad:'سرور صدا در دسترس نیست — آدرس را چک کن',sttNoKey:'سرور صدا روشن است ولی کلید Azure ندارد',recNoMic:'اجازهٔ میکروفون داده نشده — در تنظیمات گوشی برای این برنامه روشنش کن',recNothing:'متوجه نشدم — دوباره بگو',sFilledN:'{0} فیلد پر شد.',uiLang:'زبان برنامه',dictLang:'زبان ورودی صوتی (🎤 بزرگ)',speakAlerts:'خواندن هشدارها با صدا',
  voiceHint:'🎤 آبی بزرگ = چند فیلد را یک‌جا بگو، مثلاً «اکانت کش، سازنده تویوتا، مدل کرولا، رنگ سفید، علت پنچری، مبدأ … مقصد …». میکروفونِ کنار پلاک، VIN و آدرس‌ها همیشه انگلیسی گوش می‌دهد.',
  setT:'مشخصات راننده / سربرگ',ratesT:'نرخ‌ها',ratesHint:'مسافت تا خودرو: چند کیلومتر اول برای همه رایگان، مازاد با نرخ همان اکانت. مسافت حمل: کیلومتر رایگان بسته به اکانت، مازاد با نرخ همان اکانت. هزینهٔ ثابت قبول کال به همه اضافه می‌شود.',
  backupT:'فایل دیتابیس',backupHint:'کل دیتابیس (با عکس‌ها) را در iCloud Drive یا Google Drive ذخیره کن، یا بعد از نصب دوباره یا روی گوشی جدید لودش کن.',exp:'💾 ذخیرهٔ دیتابیس',imp:'📂 لود دیتابیس',
  navCall:'امروز',dailyT:'💰 خلاصهٔ مالی — روزانه',callsT:'📋 کال‌ها',dDate:'تاریخ',dNet:'خالص (بدون HST)',dDays:'روز',share:'سهم',exHst:'بدون HST',incHst:'با HST',driverShare:'راننده (من)',myShare:'سهم من',todayT:'📅 کال‌های امروز',backHome:'→ امروز',tResume:'▶ ادامهٔ کال',noToday:'امروز هنوز کالی ثبت نشده.',dayTotal:'جمع امروز (خالص)',navLog:'لیست',navRep:'گزارش',navSet:'تنظیمات',
  alarmH:'اول پول نقد را بگیر!',alarmP:'قبل از بستن و حمل خودرو، اول وجه نقد را دریافت کن.',collectedBtn:'✅ دریافت شد',later:'بستن',acctEst:' · مبلغ تخمینی با کیلومتر به‌روز می‌شود',extraKm:'کیلومتر مازاد',
  base:'هزینهٔ ثابت قبول کال',toVeh:'تا خودرو',towed:'حمل',free:'رایگان',tNet:'جمع خالص (بدون HST)',tTot:'جمع کل',payT:'محاسبهٔ مبلغ',pickAcct:'برای محاسبه نوع اکانت را انتخاب کن.',
- gpsOff:'GPS خاموش',noGps:'GPS ندارد',
+ gpsOff:'📍 GPS آماده',noGps:'GPS ندارد',
  tChooseAcct:'اول نوع اکانت را انتخاب کن',tSaved:'ذخیره شد ✓',tPhoto:'عکس ذخیره شد',tPhotoFirst:'اول از پلاک یا VIN عکس بگیر',tReading:'در حال خواندن عکس…',
  tFound:'پیدا شد',tCheck:'لطفاً چک کن.',tNotFound:'پلاک یا VIN پیدا نشد. متن:',tOcrNet:'خواندن متن بار اول به اینترنت نیاز دارد.',tNoVoice:'این مرورگر ورودی صوتی ندارد (Chrome یا Safari).',
  tFilled:'پر شد:',tFields:'فیلد',tHeard:'شنیدم',tTry:'مثلاً بگو «سازنده هوندا مدل سیویک»',tCashQ:'دریافت نقد تأیید نشده. با این حال ذخیره شود؟',tUnsaved:'کال فعلی ذخیره نشده. کال جدید شروع شود؟',
@@ -601,7 +609,7 @@ function buildUI(){
   $('#f_reason').innerHTML=`<option value="">${t('selReason')}</option>`+REASONS.map(r=>`<option value="${r[0]}">${reasonText(r)}</option>`).join('');
   $('#setGrid').innerHTML=SET.map(s=>`<div><label>${lb(s)}</label><input id="s_${s[0]}" type="${s[3]||'text'}"></div>`).join('');
   $('#rateGrid').innerHTML=RATES.map(r=>`<div><label>${lb(r)}</label><input id="s_${r[0]}" class="ltr" inputmode="decimal"></div>`).join('');
-  [...SET,...RATES,['ui'],['lang'],['speak'],['email'],['mailCall'],['mailWeek'],['mailBk']].forEach(([k])=>$('#s_'+k).onchange=e=>{S[k]=RATES.some(r=>r[0]===k)?(e.target.value=normDigits(e.target.value).replace(/[^0-9.]/g,'')):e.target.value;saveSet();if(k==='ui'){buildUI();fillSet()}else renderPrice()});
+  [...SET,...RATES,['ui'],['lang'],['speak'],['sttUrl'],['email'],['mailCall'],['mailWeek'],['mailBk']].forEach(([k])=>$('#s_'+k).onchange=e=>{S[k]=RATES.some(r=>r[0]===k)?(e.target.value=normDigits(e.target.value).replace(/[^0-9.]/g,'')):e.target.value;saveSet();if(k==='sttUrl')checkStt();if(k==='ui'){buildUI();fillSet()}else renderPrice()});
   const NUMF=new Set(['kmTo','kmTow','rem','rpm','collected']);
   FIELDS.forEach(k=>{const el=$('#f_'+k);if(!el)return;if(NUMF.has(k))el.lang='en';el.oninput=el.onchange=()=>{if(NUMF.has(k)){const v=normDigits(el.value).replace(/[^0-9.]/g,'');if(v!==el.value)el.value=v}cur[k]=el.value;if(k==='plate'||k==='vin')cur[k]=el.value=el.value.toUpperCase();saveCur();renderPrice()}});
   $('#guide').innerHTML=L[S.ui].guide;
@@ -696,6 +704,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const IOS_APP=navigator.standalone===true;
 let srBroken=IOS_APP||!SR;
 function listen(lang,onText,btn,fallback){
+  if(sttBase()&&navigator.mediaDevices){serverListen(lang).then(v=>{if(v)onText(v)});return}
   if(srBroken){fallback();return}
   let r;try{r=new SR()}catch(e){srBroken=true;fallback();return}
   r.lang=lang;r.interimResults=false;r.maxAlternatives=1;
@@ -705,7 +714,52 @@ function listen(lang,onText,btn,fallback){
   r.onend=()=>btn&&btn.classList.remove('rec');
   try{r.start()}catch(e){srBroken=true;btn&&btn.classList.remove('rec');fallback()}
 }
-const voiceResult=v=>{const n=parseVoice(v);toast(n?`${t('tFilled')} ${n} ${t('tFields')}: “${v}”`:`${t('tHeard')}: “${v}” — ${t('tTry')}`)};
+// ---------- server speech-to-text (works in iPhone home-screen apps) ----------
+// records 16 kHz mono WAV with Web Audio, stops on ~1.4 s of silence after speech (or after 30 s)
+let rec=null;
+async function recordWav(){
+  // iOS only lets audio start inside the tap, so the context is made before anything is awaited
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){ctx.close();throw e}
+  const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1),chunks=[];
+  let heard=false,quiet=0,t0=Date.now();
+  return new Promise(res=>{
+    const finish=()=>{if(!rec)return;rec=null;try{proc.disconnect();src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());const rate=ctx.sampleRate;ctx.close();res(wav(chunks,rate))};
+    rec={finish};
+    proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);chunks.push(new Float32Array(d));
+      let sum=0;for(let i=0;i<d.length;i+=4)sum+=d[i]*d[i];const rms=Math.sqrt(sum/(d.length/4));
+      $('#recLevel').style.width=Math.min(100,rms*600)+'%';
+      if(rms>0.02){heard=true;quiet=0}else if(heard)quiet+=d.length/ctx.sampleRate;
+      if((heard&&quiet>1.4)||Date.now()-t0>30000)finish();};
+    src.connect(proc);proc.connect(ctx.destination);
+  });
+}
+function wav(chunks,rate){
+  const len=chunks.reduce((a,c)=>a+c.length,0),all=new Float32Array(len);let o=0;chunks.forEach(c=>{all.set(c,o);o+=c.length});
+  const ratio=rate/16000,n=Math.floor(len/ratio),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const w=(p,str)=>{for(let i=0;i<str.length;i++)v.setUint8(p+i,str.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){let x=0;const a=Math.floor(i*ratio),b=Math.min(len,Math.floor((i+1)*ratio));for(let j=a;j<b;j++)x+=all[j];x/=Math.max(1,b-a);v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*0x7fff,true)}
+  return new Blob([buf],{type:'audio/wav'});
+}
+const sttBase=()=>(S.sttUrl||'').trim().replace(/\/+$/,'');
+async function serverListen(lang){
+  $('#recTitle').textContent=t('recTitle');$('#recHint').textContent=t('recHint');$('#recIcon').textContent='🎙️';$('#recBox').classList.add('show');
+  try{
+    const audio=await recordWav();
+    $('#recTitle').textContent=t('recWork');$('#recIcon').textContent='⏳';$('#recLevel').style.width='0';
+    const r=await fetch(`${sttBase()}/api/stt?lang=${encodeURIComponent(lang)}`,{method:'POST',headers:{'Content-Type':'audio/wav'},body:audio});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
+    const txt=normDigits((j.text||'').replace(/[.。]$/,''));if(!txt){toast(t('recNothing'));say('recNothing');return null}
+    return txt;
+  }catch(e){toast(e.name==='NotAllowedError'?t('recNoMic'):'🎤 '+(e.message||e));return null}
+  finally{$('#recBox').classList.remove('show')}
+}
+$('#recStop').onclick=()=>rec&&rec.finish();
+async function checkStt(){const el=$('#sttStat');if(!sttBase()){el.textContent='';return}
+  try{const j=await (await fetch(sttBase()+'/api/health')).json();el.textContent=j.stt?t('sttOk'):t('sttNoKey')}catch(e){el.textContent=t('sttBad')}}
+const voiceResult=v=>{const n=parseVoice(v);if(n)say('sFilledN',n);else say('recNothing');toast(n?`${t('tFilled')} ${n} ${t('tFields')}: “${v}”`:`${t('tHeard')}: “${v}” — ${t('tTry')}`)};
 document.addEventListener('click',e=>{const b=e.target.closest('.mic[data-k]');if(!b)return;const k=b.dataset.k;
   listen(EN_MIC.has(k)?'en-CA':S.lang,v=>{if(k==='plate'||k==='vin')v=spell(v);cur[k]=v;saveCur();fillForm()},b,
     ()=>{const el=$('#f_'+k);el.focus();el.select&&el.select();toast(t('tKbMic'))})});
@@ -979,7 +1033,7 @@ function checkReport(){
 }
 
 // ---------- settings ----------
-function fillSet(){[...SET,...RATES,['email'],['mailCall'],['mailWeek'],['mailBk']].forEach(([k])=>$('#s_'+k).value=S[k]??'');$('#s_ui').value=S.ui;$('#s_lang').value=S.lang;$('#s_speak').value=S.speak}
+function fillSet(){[...SET,...RATES,['sttUrl'],['email'],['mailCall'],['mailWeek'],['mailBk']].forEach(([k])=>$('#s_'+k).value=S[k]??'');$('#s_ui').value=S.ui;$('#s_lang').value=S.lang;$('#s_speak').value=S.speak;checkStt()}
 function checkBackup(){
   const last=LS.get('tl_bk',0);if(!calls.length||Date.now()-last<7*864e5)return;
   const b=document.createElement('div');b.className='banner';b.innerHTML=`💾 <b>${t('bkRemind')}</b> <button class="btn acc" id="bkNow">${t('exp')}</button>`;

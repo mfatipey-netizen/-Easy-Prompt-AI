@@ -18,3 +18,15 @@ A phone web app (PWA, no server) for logging sub-contract tow calls. It uses the
 
 Run it: open `towlog/index.html` from any HTTPS host (GitHub Pages, Netlify, Cloudflare Pages), then "Add to Home Screen".
 The microphone, GPS and camera need HTTPS.
+
+## Voice server (needed for voice on iPhone)
+
+iPhone home-screen apps cannot use the browser's own speech recognition, so the app records the
+audio itself and sends it to a small Cloudflare Worker in `worker/`, which uses Azure Speech
+(Persian `fa-IR` and English). The Azure key lives only in Cloudflare secrets.
+
+1. Cloudflare → Workers & Pages → Create → Import a repository → `mfatipey-netizen/towlog`,
+   root directory `worker`, deploy command `npx wrangler deploy`.
+2. Worker → Settings → Variables and secrets → add secret `AZURE_SPEECH_KEY` (the Azure Speech key).
+3. Copy the worker URL (`https://towlog-api.<account>.workers.dev`) into TowLog → Settings →
+   *Voice server address*. "✅ Voice server connected" confirms it.
