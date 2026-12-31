@@ -1,6 +1,8 @@
 name = "towlog-api"
 main = "src/index.js"
 compatibility_date = "2024-09-23"
+# keep the public towlog-api.<account>.workers.dev address switched on
+workers_dev = true
 
 [vars]
 ALLOWED_ORIGIN = "https://mfatipey-netizen.github.io"
