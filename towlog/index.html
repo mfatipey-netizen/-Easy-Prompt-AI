@@ -554,7 +554,8 @@ function wireAC(){['make','model'].forEach(k=>{const el=$('#f_'+k);el.setAttribu
 
 // ---------- storage ----------
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast(t('tStorage'))}}};
-let calls=LS.get('tl_calls',[]), S=Object.assign({ui:'en',lang:'en-CA',speak:'1',email:'',mailCall:'1',mailWeek:'1',mailBk:'1',periodStart:mondayOf(new Date())},LS.get('tl_set',{}));
+let calls=LS.get('tl_calls',[]), S=Object.assign({ui:'en',lang:'en-CA',speak:'1',sttUrl:'https://towlog-api.m-f-atipey.workers.dev',email:'',mailCall:'1',mailWeek:'1',mailBk:'1',periodStart:mondayOf(new Date())},LS.get('tl_set',{}));
+if(!S.sttUrl)S.sttUrl='https://towlog-api.m-f-atipey.workers.dev';
 if(!S.enDefault){S.ui='en';S.lang='en-CA';S.enDefault=1}
 RATES.forEach(r=>{if(S[r[0]]===undefined)S[r[0]]=r[3]});
 // the base fee was set to $50 before the real figure ($52) was known
